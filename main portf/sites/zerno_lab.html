@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zerno Lab — обжарка, магазин зёрен и калькулятор заваривания</title>
+<meta name="description" content="Zerno Lab — вымышленная обжарочная лаборатория: подберите обжарку, соберите заказ и сварите кофе по таймеру.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E8DCC8;--ink:#2B1810;--card:#FBF5EA;--res:#5B2A14;--on:#FBF5EA;--head:#5B2A14;--fire:#E4572E;--mute:#6F5A47;--s:Fraunces,Georgia,serif;--b:Manrope,system-ui,sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+[data-theme=dark]{--bg:#170D08;--ink:#F1E4CF;--card:#26150E;--res:#3D2013;--on:#F6EBD8;--head:#F2C79B;--fire:#F26B3F;--mute:#B79F88;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--b);overflow-x:hidden;transition:background .4s,color .4s}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--fire);outline-offset:3px}
+button{font-family:var(--b);cursor:pointer}
+.w{max-width:1100px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+header .w{display:flex;align-items:center;gap:22px;height:62px;font-weight:700}
+header a{text-decoration:none;color:var(--ink)}.lg{font:800 22px var(--s);margin-right:auto;color:var(--head)}
+.ic{background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:7px 16px;font-weight:700;font-size:15px}
+.ic b{background:var(--fire);color:#fff;border-radius:99px;padding:0 8px;margin-left:6px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:48px 0 70px}
+h1{font:800 clamp(46px,8.4vw,112px)/.92 var(--s);letter-spacing:-.03em;color:var(--head)}
+h1 em{font-style:normal;display:inline-block;color:var(--fire);transform-origin:50% 80%;animation:roast 5s ease-in-out infinite}
+@keyframes roast{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg) scale(1.04)}}
+.lead{max-width:38ch;margin-top:20px;font-size:clamp(18px,2.2vw,21px)}
+.rl{background:var(--card);border-radius:34px;padding:26px;box-shadow:0 2px 0 var(--head)}
+.rl svg{display:block;width:170px;margin:0 auto;animation:fl 6s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-10px) rotate(6deg)}}
+.rl h2{font-size:22px;text-align:center;margin:6px 0 2px}
+#rn{text-align:center;color:var(--mute);min-height:3.2em}
+input[type=range]{width:100%;accent-color:var(--fire);margin:10px 0}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.bars{display:grid;gap:8px;margin-top:14px;font-size:14px;font-weight:600}
+.bars div{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:10px}
+.bars i{display:block;height:9px;border-radius:9px;background:var(--fire);width:50%;transition:width .35s}
+.bars s{display:block;background:color-mix(in srgb,var(--ink) 12%,transparent);border-radius:9px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;justify-content:center}
+.chips span{border:2px solid var(--head);color:var(--head);border-radius:99px;padding:3px 12px;font-size:14px;font-weight:700}
+section{padding:60px 0}
+h2{font:800 clamp(28px,4vw,42px)/1.1 var(--s);color:var(--head);margin-bottom:6px}
+.sub{color:var(--mute)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.opts button{font-weight:700;font-size:15px;background:transparent;color:var(--ink);border:2px solid var(--head);border-radius:14px;padding:9px 18px}
+.opts button[aria-pressed=true]{background:var(--head);color:var(--bg)}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:18px}
+.pr{background:var(--card);border-radius:26px;padding:18px;display:flex;flex-direction:column;transition:transform .3s}
+.pr:hover{transform:translateY(-6px)}
+.pr svg{height:130px;margin:4px auto 10px;display:block}
+.pr h3{font:800 20px var(--s);color:var(--head)}.pr p{font-size:15px;color:var(--mute);flex:1;margin:4px 0 12px}
+.pr div{display:flex;justify-content:space-between;align-items:center}.pr b{font:800 20px var(--s)}
+.add{background:var(--fire);color:#fff;border:0;border-radius:99px;padding:9px 18px;font-weight:700}
+.add:active{transform:scale(.94)}
+.lab{background:var(--card);border-radius:36px;padding:clamp(22px,4vw,46px);box-shadow:0 2px 0 var(--head)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,52px);margin-top:20px}
+label{display:block;font-weight:700;margin:20px 0 4px}
+.res{background:var(--res);color:var(--on);border-radius:26px;padding:26px}
+.cup{height:130px;display:block;margin:0 auto 10px}
+.stm path{fill:none;stroke:var(--on);stroke-width:3;stroke-linecap:round;opacity:0;animation:st 3s ease-in-out infinite}
+.stm path:nth-child(2){animation-delay:1s}.stm path:nth-child(3){animation-delay:2s}
+@keyframes st{0%{opacity:0;transform:translateY(8px)}40%{opacity:.7}100%{opacity:0;transform:translateY(-14px)}}
+.big{display:flex;gap:26px;flex-wrap:wrap;margin-bottom:14px}
+.big b{display:block;font:800 clamp(38px,6vw,56px)/1 var(--s)}.big span{font-size:14px;opacity:.8}
+.tip{border-top:1px solid color-mix(in srgb,var(--on) 30%,transparent);padding-top:12px;font-size:16px}
+.go{margin-top:14px;background:var(--fire);color:#fff;border:0;border-radius:99px;padding:12px 26px;font-weight:700;font-size:16px}
+.bar{background:var(--fire);color:#fff;padding:44px 0;margin-top:40px}
+.bar .w{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+.bar h2{color:#fff;margin:0;font-size:clamp(24px,3.4vw,34px)}
+.bar a{background:#2B1810;color:#FBF5EA;text-decoration:none;font-weight:700;padding:14px 26px;border-radius:99px}
+footer{padding:22px 0 34px;font-size:14px;color:var(--mute)}
+#cart{position:fixed;top:0;right:0;bottom:0;width:min(380px,100%);background:var(--card);z-index:30;padding:22px;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .4s cubic-bezier(.2,.8,.2,1);box-shadow:-12px 0 40px rgba(0,0,0,.25)}
+#cart.on{transform:none}
+#cart h2{display:flex;justify-content:space-between;align-items:center;font-size:26px}
+#cl{flex:1;overflow:auto;margin:14px 0}
+.it{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.q{display:flex;gap:8px;align-items:center}.q button{width:28px;height:28px;border-radius:50%;border:2px solid var(--head);background:none;color:var(--ink);font-weight:700}
+.tot{display:flex;justify-content:space-between;font:800 22px var(--s);margin-bottom:12px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:#2B1810;color:#FBF5EA;padding:12px 22px;border-radius:99px;z-index:40;transition:transform .4s;font-weight:600;max-width:92vw}
+#toast.on{transform:translate(-50%,0)}
+@media(max-width:800px){.hero,.grid{grid-template-columns:1fr}header nav{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="w"><a class="lg" href="#top">Zerno Lab</a><nav style="display:flex;gap:22px"><a href="#roast">Обжарка</a><a href="#shop">Зёрна</a><a href="#brew">Заваривание</a></nav>
+<button class="ic" id="th" type="button" aria-label="Сменить тему">Тема</button><button class="ic" id="cb" type="button">Корзина<b id="cc">0</b></button></div></header>
+
+<div class="w"><div class="hero" id="top">
+<div><h1>Обжариваем,<br>считаем,<br><em>варим.</em></h1><p class="lead">Маленькая обжарочная лаборатория. Подвигайте ползунок и посмотрите, как меняется вкус, потом выберите зёрна и сварите по таймеру.</p></div>
+<div class="rl" id="roast"><svg viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(25 100 100)"><ellipse id="bn" cx="100" cy="100" rx="62" ry="84"/><ellipse cx="78" cy="62" rx="12" ry="26" fill="#fff" id="sh" opacity="0"/></g><path d="M82 24C122 74 80 124 122 178" fill="none" stroke="#1a0b05" stroke-width="7" stroke-linecap="round" opacity=".55"/></svg>
+<h2 id="rt">Средняя обжарка</h2><p id="rn"></p>
+<input id="rs" type="range" min="0" max="100" value="50" aria-label="Степень обжарки"><div class="ends"><span>светлая</span><span>тёмная</span></div>
+<div class="bars"><div>Кислотность<s><i id="b1"></i></s></div><div>Сладость<s><i id="b2"></i></s></div><div>Горечь<s><i id="b3"></i></s></div></div>
+<div class="chips"><span id="rtmp"></span><span id="rtm"></span></div></div></div>
+
+<section id="shop"><h2>Зёрна</h2><p class="sub">Обжарка небольшими партиями. Цены демонстрационные.</p>
+<div class="opts" id="fl" role="group" aria-label="Фильтр по обжарке"></div><div class="shop" id="sg"></div></section>
+
+<section id="brew"><div class="lab"><h2>Калькулятор заваривания</h2><p class="sub">Граммы, вода и таймер. Помол и температура подобраны под свежую обжарку.</p>
+<div class="grid"><div>
+<label id="ml">Способ</label><div class="opts" role="group" aria-labelledby="ml" id="mo" style="margin-top:0"></div>
+<label id="sl">Крепость</label><div class="opts" role="group" aria-labelledby="sl" id="so" style="margin-top:0"></div>
+<label for="n">Порций по 250 мл: <span id="nv">2</span></label><input id="n" type="range" min="1" max="8" value="2"></div>
+<div class="res" aria-live="polite"><svg class="cup" viewBox="0 0 160 130" aria-hidden="true"><defs><clipPath id="c"><path d="M20 30h100l-10 70a20 20 0 0 1-20 16H50a20 20 0 0 1-20-16Z"/></clipPath></defs>
+<g class="stm"><path d="M55 22c-8-8 8-12 0-20"/><path d="M80 22c-8-8 8-12 0-20"/><path d="M105 22c-8-8 8-12 0-20"/></g>
+<rect id="fill" x="0" y="60" width="160" height="120" fill="#E4572E" clip-path="url(#c)" style="transition:y .5s"/>
+<path d="M20 30h100l-10 70a20 20 0 0 1-20 16H50a20 20 0 0 1-20-16Z" fill="none" stroke="#FBF5EA" stroke-width="4"/><path d="M120 46h14a16 16 0 0 1 0 34h-18" fill="none" stroke="#FBF5EA" stroke-width="4"/></svg>
+<div class="big"><div><b id="g">30</b><span>г кофе</span></div><div><b id="w">500</b><span>мл воды</span></div><div><b id="t">3:00</b><span>время</span></div></div>
+<p class="tip" id="tip"></p><button class="go" id="tb" type="button">Запустить таймер</button></div></div></div></section></div>
+
+<div class="bar"><div class="w"><h2>Хотите такой же сайт для своей кофейни?</h2><a href="https://t.me/yoroweprod" target="_blank" rel="noopener">Написать в Telegram</a></div></div>
+<footer><div class="w">Zerno Lab — вымышленный бренд, демо-проект yorowe.</div></footer>
+
+<aside id="cart" aria-label="Корзина"><h2>Корзина <button class="ic" id="cx" type="button">Закрыть</button></h2><div id="cl"></div><div class="tot"><span>Итого</span><span id="ct">0 ₽</span></div><button class="go" id="co" type="button" style="margin:0">Оформить заказ</button></aside>
+<div id="toast" role="status"></div>
+
+<script>
+const $=i=>document.getElementById(i),fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+let tt;const toast=m=>{const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)};
+// theme
+const H=document.documentElement;H.dataset.theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+$('th').onclick=()=>H.dataset.theme=H.dataset.theme==='dark'?'light':'dark';
+// roast
+const A=[201,149,91],B=[42,20,11],mix=v=>'rgb('+A.map((x,i)=>Math.round(x+(B[i]-x)*v/100)).join()+')';
+function roast(){const v=+$('rs').value;$('bn').style.fill=mix(v);$('sh').setAttribute('opacity',v>65?(v-65)/70:0);
+$('rt').textContent=v<34?'Светлая обжарка':v<67?'Средняя обжарка':'Тёмная обжарка';
+$('rn').textContent=v<34?'Цитрус, ягоды, цветы. Яркий, лёгкий, чайный.':v<67?'Карамель, орех, молочный шоколад. Сладкий и сбалансированный.':'Горький шоколад, дым, специи. Плотный, с горчинкой.';
+$('b1').style.width=100-v*.9+'%';$('b2').style.width=30+Math.sin(v/100*Math.PI)*60+'%';$('b3').style.width=8+v*.85+'%';
+$('rtmp').textContent=Math.round(190+v*.4)+' °C на выгрузке';$('rtm').textContent=(9+v*.07).toFixed(1).replace('.',',')+' мин'}
+$('rs').oninput=roast;roast();
+// shop
+const P=[{n:'Эфиопия Гуджи',r:15,t:'жасмин, персик, бергамот',p:690},{n:'Кения Ньери',r:30,t:'смородина, грейпфрут, сироп',p:720},{n:'Бразилия Серрадо',r:55,t:'орех, какао, карамель',p:560},{n:'Эспрессо-бленд №3',r:85,t:'тёмный шоколад, специи, дым',p:540}],cart={};
+const lv=r=>r<34?0:r<67?1:2;let flt=-1;
+const bag=c=>`<svg viewBox="0 0 120 150" aria-hidden="true"><path d="M22 18h76l10 122H12Z" fill="${c}"/><path d="M22 18h76l1 16H21Z" fill="rgba(0,0,0,.28)"/><circle cx="60" cy="88" r="26" fill="#FBF5EA"/><text x="60" y="97" text-anchor="middle" font-family="Georgia,serif" font-weight="800" font-size="26" fill="#2B1810">Z</text></svg>`;
+function shop(){$('sg').innerHTML=P.map((x,i)=>lv(x.r)===flt||flt<0?`<div class="pr">${bag(mix(x.r))}<h3>${x.n}</h3><p>${x.t}. Пакет 250 г.</p><div><b>${x.p} ₽</b><button class="add" type="button" data-i="${i}">В корзину</button></div></div>`:'').join('')}
+['Все','Светлая','Средняя','Тёмная'].forEach((l,i)=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>{flt=i-1;[...$('fl').children].forEach((c,j)=>c.setAttribute('aria-pressed',j===i));shop()};b.setAttribute('aria-pressed',i===0);$('fl').appendChild(b)});shop();
+$('sg').onclick=e=>{const b=e.target.closest('.add');if(!b)return;const i=b.dataset.i;cart[i]=(cart[i]||0)+1;drw();toast(P[i].n+' в корзине')};
+function drw(){const k=Object.keys(cart).filter(i=>cart[i]>0);let s=0,c=0;
+$('cl').innerHTML=k.length?k.map(i=>{s+=P[i].p*cart[i];c+=cart[i];return `<div class="it"><b>${P[i].n}</b><b>${P[i].p*cart[i]} ₽</b><div class="q"><button type="button" data-d="-1" data-i="${i}" aria-label="Меньше">−</button>${cart[i]}<button type="button" data-d="1" data-i="${i}" aria-label="Больше">+</button></div></div>`}).join(''):'<p class="sub">Пока пусто. Добавьте зёрна из каталога.</p>';
+$('ct').textContent=s+' ₽';$('cc').textContent=c}
+$('cl').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;cart[b.dataset.i]+=+b.dataset.d;drw()};
+$('cb').onclick=()=>$('cart').classList.add('on');$('cx').onclick=()=>$('cart').classList.remove('on');
+$('co').onclick=()=>{if(!+$('cc').textContent)return toast('Корзина пуста');for(const i in cart)cart[i]=0;drw();$('cart').classList.remove('on');toast('Заказ оформлен. Это демо, ничего не отправлено.')};drw();
+// brew
+const M=[{k:'V60',r:16,s:180,c:'Средний помол, вода 94 °C. Вливайте порциями, первые 30 секунд — на «цветение».',f:.55},{k:'Аэропресс',r:15,s:120,c:'Средне-тонкий помол, вода 90 °C. Размешайте, подождите минуту и медленно давите.',f:.4},{k:'Френч-пресс',r:14,s:240,c:'Крупный помол, вода 95 °C. Снимите корку ложкой и подождите ещё минуту.',f:.62},{k:'Холодный брю',r:8,s:0,c:'Крупный помол, вода комнатной температуры. Уберите в холодильник на 12 часов и процедите.',f:.7}],S=[['Мягче',1.12],['Классика',1],['Крепче',.88]];
+let cur=0,st=1,iv=null;
+const grp=(id,arr,f)=>arr.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.textContent=f(x);b.onclick=()=>{i!==undefined&&(id==='mo'?cur=i:st=i);upd()};$(id).appendChild(b)});
+grp('mo',M,m=>m.k);grp('so',S,s=>s[0]);
+function stop(){clearInterval(iv);iv=null;$('tb').textContent='Запустить таймер'}
+function upd(){stop();const n=+$('n').value,m=M[cur],w=n*250,g=Math.round(w/(m.r*S[st][1]));
+$('nv').textContent=n;$('g').textContent=g;$('w').textContent=w;$('t').textContent=m.s?fmt(m.s):'12 ч';$('tip').textContent=m.c;
+[...$('mo').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));[...$('so').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===st));
+$('fill').setAttribute('y',Math.max(40,100-(18+n*8)*m.f*1.3))}
+$('n').oninput=upd;
+$('tb').onclick=()=>{const m=M[cur];if(iv)return upd();if(!m.s)return toast('Холодный брю настаивается 12 часов в холодильнике');
+let l=m.s;$('tb').textContent='Остановить';$('t').textContent=fmt(l);iv=setInterval(()=>{l--;$('t').textContent=fmt(l);if(l<=0){upd();toast('Готово! Можно пить.')}},1000)};
+upd();
+</script>
+</body></html>
